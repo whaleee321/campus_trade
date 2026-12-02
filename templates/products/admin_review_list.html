@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}商品审核{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="card">
+    <h2>待审核商品 ({{ products|length }})</h2>
+    {% if products %}
+    <table style="width:100%;border-collapse:collapse;">
+      <tr style="border-bottom:2px solid #e0e0e0;text-align:left;">
+        <th style="padding:8px;">商品</th><th>卖家</th><th>价格</th><th>时间</th><th>操作</th>
+      </tr>
+      {% for p in products %}
+      <tr style="border-bottom:1px solid #f0f0f0;">
+        <td style="padding:8px;">{{ p.title }}</td>
+        <td>{{ p.seller.name }}</td>
+        <td>￥{{ p.price }}</td>
+        <td>{{ p.publish_time|date:"m-d H:i" }}</td>
+        <td><a href="{% url 'products:admin_review_detail' p.pk %}" class="btn-primary btn-sm">审核</a></td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}
+    <p style="color:#999;text-align:center;padding:40px;">暂无待审核商品</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

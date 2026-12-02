@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}发布商品{% endblock %}
+{% block content %}
+<div class="container" style="max-width:600px;margin-top:40px;">
+  <div class="card">
+    <h2>发布我的闲置</h2>
+    <form method="post" enctype="multipart/form-data" id="publishForm">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>物品标题 *</label>
+        <input type="text" name="title" id="title" value="{{ data.title|default:'' }}" maxlength="50" class="{% if errors.title %}error{% endif %}" placeholder="如：九成新吉他">
+        {% if errors.title %}<p class="error-text" id="titleErr">{{ errors.title }}</p>{% else %}<p class="error-text" id="titleHint" style="display:none;"></p>{% endif %}
+      </div>
+      <div class="form-group">
+        <label>分类</label>
+        <select name="category">
+          <option value="">请选择</option>
+          {% for cat in categories %}
+            <option value="{{ cat.id }}" {% if data.category == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+            {% for child in cat.children.all %}
+              <option value="{{ child.id }}" {% if data.category == child.id|stringformat:"s" %}selected{% endif %}>&nbsp;&nbsp;+ {{ child.name }}</option>
+            {% endfor %}
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>转让价格（元）*</label>
+        <input type="number" step="0.01" name="price" id="price" value="{{ data.price|default:'' }}" class="{% if errors.price %}error{% endif %}" placeholder="0.01-99999">
+        {% if errors.price %}<p class="error-text" id="priceErr">{{ errors.price }}</p>{% else %}<p class="error-text" id="priceHint" style="display:none;"></p>{% endif %}
+      </div>
+      <div class="form-group">
+        <label>原价（元）</label>
+        <input type="number" step="0.01" name="original_price" value="{{ data.original_price|default:'' }}" placeholder="可选">
+      </div>
+      <div class="form-group">
+        <label>交易方式</label>
+        <select name="transaction_method">
+          <option value="0">面提</option>
+          <option value="1">线下快递柜</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>新旧程度</label>
+        <input type="text" name="condition" value="{{ data.condition|default:'' }}" placeholder="如：九成新">
+      </div>
+      <div class="form-group">
+        <label>库存</label>
+        <input type="number" name="stock" value="{{ data.stock|default:'1' }}">
+      </div>
+      <div class="form-group">
+        <label>详细介绍 *</label>
+        <textarea name="description" id="description" class="{% if errors.description %}error{% endif %}" placeholder="描述一下成色、来源等...">{{ data.description|default:'' }}</textarea>
+        {% if errors.description %}<p class="error-text" id="descErr">{{ errors.description }}</p>{% else %}<p class="error-text" id="descHint" style="display:none;"></p>{% endif %}
+      </div>
+      <div class="form-group">
+        <label>商品图片 (JPG/PNG, 单张<5MB, 最多9张)</label>
+        <input type="file" name="images" accept="image/jpeg,image/png" multiple>
+        {% if errors.images %}<p class="error-text">{{ errors.images }}</p>{% endif %}
+      </div>
+      <button type="submit" id="submitBtn" class="btn-primary" style="width:100%;padding:12px;border-radius:8px;font-size:16px;border:none;cursor:pointer;">立即发布</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+// Dynamic front-end validation
+(function() {
+  const title = document.getElementById('title');
+  const price = document.getElementById('price');
+  const desc = document.getElementById('description');
+  const btn = document.getElementById('submitBtn');
+
+  if (!title || !price || !desc) return;
+
+  function validate() {
+    let valid = true;
+
+    if (!title.value.trim() || title.value.length > 50) {
+      showHint('titleHint', '请输入1-50字标题');
+      title.classList.add('error'); valid = false;
+    } else { hideHint('titleHint'); title.classList.remove('error'); }
+
+    const p = parseFloat(price.value);
+    if (isNaN(p) || p <= 0 || p > 99999) {
+      showHint('priceHint', '价格需在0.01-99999之间');
+      price.classList.add('error'); valid = false;
+    } else { hideHint('priceHint'); price.classList.remove('error'); }
+
+    if (!desc.value.trim()) {
+      showHint('descHint', '请输入详细描述');
+      desc.classList.add('error'); valid = false;
+    } else { hideHint('descHint'); desc.classList.remove('error'); }
+
+    btn.disabled = !valid;
+  }
+
+  function showHint(id, msg) { var el = document.getElementById(id); if (el) { el.textContent = msg; el.style.display = 'block'; } }
+  function hideHint(id) { var el = document.getElementById(id); if (el) el.style.display = 'none'; }
+
+  title.addEventListener('input', validate);
+  price.addEventListener('input', validate);
+  desc.addEventListener('input', validate);
+  validate();
+})();
+</script>
+{% endblock %}

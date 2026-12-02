@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}购物车{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="card flex-between">
+    <h2>我的购物车</h2>
+    <span>共 {{ cart.total_items }} 件，合计 ￥{{ cart.total_price|floatformat:2 }}</span>
+  </div>
+
+  {% if items %}
+    {% for item in items %}
+    <div class="card flex-between">
+      <div style="display:flex;gap:16px;align-items:center;">
+        <div style="font-weight:500;min-width:200px;">{{ item.product.title }}</div>
+        <div style="color:#ff4d4f;">￥{{ item.product.price }}</div>
+        <form method="post" action="{% url 'cart:cart_update' item.pk %}" style="display:flex;align-items:center;gap:4px;">
+          {% csrf_token %}
+          <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.product.stock }}" style="width:60px;">
+          <button type="submit" class="btn-outline btn-sm">更新</button>
+        </form>
+        <span>小计: ￥{{ item.product.price|floatformat:2 }} x {{ item.quantity }} = ￥{% widthratio item.product.price 1 item.quantity %}</span>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <form method="post" action="{% url 'orders:order_create' %}" style="display:inline;">
+          {% csrf_token %}
+          <input type="hidden" name="product_id" value="{{ item.product.pk }}">
+          <input type="hidden" name="quantity" value="{{ item.quantity }}">
+          <button type="submit" class="btn-primary btn-sm">购买</button>
+        </form>
+        <a href="{% url 'cart:cart_remove' item.pk %}" class="btn-danger btn-sm">删除</a>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="card text-center" style="padding:48px;color:#999;">购物车是空的，<a href="/">去逛逛</a></div>
+  {% endif %}
+</div>
+{% endblock %}

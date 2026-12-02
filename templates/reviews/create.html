@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}评价订单{% endblock %}
+{% block content %}
+<div class="container" style="max-width:500px;margin-top:40px;">
+  <div class="card">
+    <h2>评价订单 {{ order.order_no }}</h2>
+    <p>商品: {{ order.product.title }}</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>评分</label>
+        <select name="rating">
+          <option value="5">5★ 非常好</option>
+          <option value="4">4★ 好</option>
+          <option value="3">3★ 一般</option>
+          <option value="2">2★ 差</option>
+          <option value="1">1★ 非常差</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>评价内容</label>
+        <textarea name="content" maxlength="500" placeholder="写下你的评价..."></textarea>
+      </div>
+      <button type="submit" class="btn-primary" style="width:100%;padding:12px;border-radius:8px;font-size:16px;border:none;cursor:pointer;">提交评价</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

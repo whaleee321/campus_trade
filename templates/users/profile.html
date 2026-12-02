@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}个人中心{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="card">
+    <h2>{{ user.name }} 的个人中心</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;">
+      <div class="card"><strong>{{ user.credit_score }}</strong><br><small>信用分</small></div>
+      <div class="card"><strong>{{ user.buy_orders.count }}</strong><br><small>购买订单</small></div>
+      <div class="card"><strong>{{ user.sell_orders.count }}</strong><br><small>卖出订单</small></div>
+      <div class="card"><strong>{{ user.products.count }}</strong><br><small>发布商品</small></div>
+    </div>
+    <p style="margin-top:16px;">
+      学号：{{ user.student_id }} | 手机：{{ user.phone }} |
+      {% if user.is_verified %}<span class="badge badge-success">已实名认证</span>{% else %}<a href="{% url 'users:verify' %}">去认证</a>{% endif %}
+    </p>
+  </div>
+</div>
+{% endblock %}

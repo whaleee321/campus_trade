@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}{{ target_user.name }} 的评价{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="card">
+    <h2>{{ target_user.name }} 的评价</h2>
+    <p>信用分: {{ target_user.credit_score }}</p>
+  </div>
+  {% for r in reviews %}
+    <div class="card">
+      <strong>{{ r.from_user.name }}</strong>
+      <span class="badge badge-warning">{{ r.rating }}★</span>
+      <span style="color:#999;font-size:12px;">{{ r.created_at|date:"Y-m-d" }}</span>
+      <p>{{ r.content }}</p>
+    </div>
+  {% empty %}
+    <div class="card text-center" style="padding:48px;color:#999;">暂无评价</div>
+  {% endfor %}
+</div>
+{% endblock %}

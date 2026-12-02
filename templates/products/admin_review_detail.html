@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}审核 - {{ product.title }}{% endblock %}
+{% block content %}
+<div class="container" style="max-width:700px;margin-top:40px;">
+  <div class="card">
+    <h2>审核：{{ product.title }}</h2>
+    <p>卖家：{{ product.seller.name }} ({{ product.seller.student_id }})</p>
+    <p>价格：￥{{ product.price }} | 交易方式：{% if product.transaction_method == 0 %}面提{% else %}快递柜{% endif %}</p>
+    <p>描述：{{ product.description }}</p>
+    {% if product.image_list %}
+      {% for url in product.image_list %}
+        <img src="{{ url }}" style="max-width:200px;margin:4px;border-radius:4px;">
+      {% endfor %}
+    {% endif %}
+    <div style="margin-top:20px;display:flex;gap:12px;">
+      <form method="post" style="flex:1;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="approve">
+        <button type="submit" class="btn-primary" style="width:100%;padding:12px;border-radius:8px;font-size:16px;border:none;cursor:pointer;">通过审核</button>
+      </form>
+      <form method="post" style="flex:1;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="reject">
+        <div class="form-group"><input type="text" name="reason" placeholder="驳回原因" maxlength="255"></div>
+        <button type="submit" class="btn-danger" style="width:100%;padding:12px;border-radius:8px;font-size:16px;border:none;cursor:pointer;">驳回</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

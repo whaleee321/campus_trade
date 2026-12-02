@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}实名认证{% endblock %}
+{% block content %}
+<div class="container" style="max-width:520px;margin-top:40px;">
+  <div class="card">
+    <h2>学生实名认证</h2>
+    <p style="color:#666;margin-bottom:16px;">为了校园交易安全，发布商品前请先验证学生身份。</p>
+    <form method="post" id="verifyForm">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>真实姓名 *</label>
+        <input type="text" name="real_name" id="realName" value="{{ data.real_name|default:'' }}" maxlength="20" class="{% if errors.real_name %}error{% endif %}" placeholder="2-10位中文">
+        {% if errors.real_name %}<p class="error-text">{{ errors.real_name }}</p>{% endif %}
+        <p class="error-text" id="realNameHint" style="display:none;"></p>
+      </div>
+      <div class="form-group">
+        <label>学号 *</label>
+        <input type="text" value="{{ user.student_id }}" disabled>
+      </div>
+      <div class="form-group">
+        <label>身份证号 *</label>
+        <input type="text" name="id_card" id="idCard" value="{{ data.id_card|default:'' }}" maxlength="18" class="{% if errors.id_card %}error{% endif %}" placeholder="18位身份证号">
+        {% if errors.id_card %}<p class="error-text">{{ errors.id_card }}</p>{% endif %}
+        <p class="error-text" id="idCardHint" style="display:none;"></p>
+      </div>
+      <div class="form-group">
+        <label>所属学院 *</label>
+        <select name="college" class="{% if errors.college %}error{% endif %}">
+          <option value="">请选择学院</option>
+          {% for c in colleges %}
+          <option value="{{ c }}" {% if data.college == c %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+        {% if errors.college %}<p class="error-text">{{ errors.college }}</p>{% endif %}
+      </div>
+      <div class="form-group">
+        <label>
+          <input type="checkbox" name="agreed" id="agreed"> 我承诺以上信息属实。平台将对信息进行脱敏处理。
+        </label>
+        {% if errors.agreed %}<p class="error-text">{{ errors.agreed }}</p>{% endif %}
+      </div>
+      <button type="submit" id="submitBtn" class="btn-primary" style="width:100%;padding:12px;border-radius:8px;font-size:16px;border:none;cursor:pointer;">提交审核</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+// Dynamic front-end validation as specified in design doc
+(function() {
+  const form = document.getElementById('verifyForm');
+  const btn = document.getElementById('submitBtn');
+  const realName = document.getElementById('realName');
+  const idCard = document.getElementById('idCard');
+  const agreed = document.getElementById('agreed');
+
+  function validate() {
+    let valid = true;
+
+    // Chinese name check
+    const nameHint = document.getElementById('realNameHint');
+    if (!/^[一-鿿]{2,10}$/.test(realName.value)) {
+      nameHint.textContent = '请输入2-10位中文姓名';
+      nameHint.style.display = 'block';
+      realName.classList.add('error');
+      valid = false;
+    } else {
+      nameHint.style.display = 'none';
+      realName.classList.remove('error');
+    }
+
+    // ID card format check
+    const cardHint = document.getElementById('idCardHint');
+    if (!/^\d{17}[\dXx]$/.test(idCard.value)) {
+      cardHint.textContent = '身份证号格式不正确（需18位）';
+      cardHint.style.display = 'block';
+      idCard.classList.add('error');
+      valid = false;
+    } else {
+      cardHint.style.display = 'none';
+      idCard.classList.remove('error');
+    }
+
+    // Agreed
+    if (!agreed.checked) valid = false;
+
+    btn.disabled = !valid;
+  }
+
+  if (realName && idCard) {
+    realName.addEventListener('input', validate);
+    idCard.addEventListener('input', validate);
+    agreed.addEventListener('change', validate);
+    validate(); // initial check
+  }
+})();
+</script>
+{% endblock %}

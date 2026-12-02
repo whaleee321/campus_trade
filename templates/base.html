@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}校园二手交易平台{% endblock %}</title>
+    <style>
+        :root { color-scheme: light; }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #f5f5f5; color: #333; line-height: 1.6; min-height: 100vh;
+        }
+        /* ── 导航栏 ── */
+        .navbar {
+            background: #fff; border-bottom: 1px solid #e0e0e0;
+            padding: 0 24px; height: 56px; display: flex; align-items: center;
+            justify-content: space-between; position: sticky; top: 0; z-index: 100;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+        }
+        .navbar .brand { font-size: 18px; font-weight: 700; color: #1677ff; text-decoration: none; }
+        .navbar .nav-links { display: flex; gap: 20px; align-items: center; }
+        .navbar .nav-links a { color: #555; text-decoration: none; font-size: 14px; }
+        .navbar .nav-links a:hover { color: #1677ff; }
+        .navbar .user-info { font-size: 13px; color: #888; }
+        .navbar .btn-sm {
+            padding: 6px 14px; border-radius: 6px; font-size: 13px;
+            text-decoration: none; border: none; cursor: pointer;
+        }
+        .btn-primary { background: #1677ff; color: #fff; }
+        .btn-primary:hover { background: #4096ff; }
+        .btn-outline { background: #fff; color: #1677ff; border: 1px solid #1677ff; }
+        .btn-outline:hover { background: #e6f4ff; }
+        .btn-danger { background: #ff4d4f; color: #fff; }
+        .btn-danger:hover { background: #ff7875; }
+        /* ── 主内容 ── */
+        .container { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+        /* ── 消息提示 ── */
+        .messages { margin-bottom: 16px; }
+        .messages .msg {
+            padding: 10px 16px; border-radius: 8px; font-size: 14px; margin-bottom: 8px;
+        }
+        .msg.success { background: #f6ffed; border: 1px solid #b7eb8f; color: #389e0d; }
+        .msg.error { background: #fff2f0; border: 1px solid #ffccc7; color: #cf1322; }
+        .msg.info { background: #e6f4ff; border: 1px solid #91caff; color: #0958d9; }
+        .msg.warning { background: #fffbe6; border: 1px solid #ffe58f; color: #d48806; }
+        /* ── 卡片 ── */
+        .card {
+            background: #fff; border-radius: 12px; padding: 24px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06); margin-bottom: 16px;
+        }
+        .card h2 { font-size: 20px; margin-bottom: 16px; color: #1a1a1a; }
+        /* ── 表单 ── */
+        .form-group { margin-bottom: 16px; }
+        .form-group label {
+            display: block; font-size: 14px; font-weight: 500;
+            margin-bottom: 6px; color: #333;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%; padding: 10px 12px; border: 1px solid #d9d9d9;
+            border-radius: 8px; font-size: 14px; transition: border-color 0.2s;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none; border-color: #1677ff; box-shadow: 0 0 0 2px rgba(22,119,255,0.1);
+        }
+        .form-group textarea { min-height: 100px; resize: vertical; }
+        .form-group .error-text { color: #ff4d4f; font-size: 12px; margin-top: 4px; }
+        .form-group input.error { border-color: #ff4d4f; }
+        /* ── 网格 ── */
+        .grid { display: grid; gap: 16px; }
+        .grid-3 { grid-template-columns: repeat(3, 1fr); }
+        .grid-4 { grid-template-columns: repeat(4, 1fr); }
+        @media (max-width: 768px) { .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 480px) { .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+        /* ── 商品卡片 ── */
+        .product-card {
+            background: #fff; border-radius: 12px; overflow: hidden;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06); transition: box-shadow 0.2s;
+        }
+        .product-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+        .product-card .thumb {
+            width: 100%; height: 180px; object-fit: cover;
+            background: #f0f0f0; display: flex; align-items: center;
+            justify-content: center; color: #bbb; font-size: 14px;
+        }
+        .product-card .body { padding: 12px 16px 16px; }
+        .product-card .title {
+            font-size: 15px; font-weight: 500; margin-bottom: 6px;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .product-card .price { font-size: 18px; font-weight: 700; color: #ff4d4f; }
+        .product-card .meta { font-size: 12px; color: #999; margin-top: 4px; }
+        .product-card .meta span { margin-right: 8px; }
+        /* ── 状态标签 ── */
+        .badge {
+            display: inline-block; padding: 2px 8px; border-radius: 4px;
+            font-size: 12px; font-weight: 500;
+        }
+        .badge-success { background: #f6ffed; color: #389e0d; }
+        .badge-warning { background: #fffbe6; color: #d48806; }
+        .badge-error { background: #fff2f0; color: #cf1322; }
+        .badge-info { background: #e6f4ff; color: #0958d9; }
+        .badge-default { background: #f5f5f5; color: #666; }
+        /* ── 页脚 ── */
+        .footer { text-align: center; padding: 24px; color: #999; font-size: 12px; }
+        /* ── 工具类 ── */
+        .text-center { text-align: center; }
+        .mt-16 { margin-top: 16px; }
+        .mb-16 { margin-bottom: 16px; }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <a href="/" class="brand">🎓 校园二手交易</a>
+        <div class="nav-links">
+            <a href="/">首页</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'products:product_create' %}">发布商品</a>
+                <a href="{% url 'cart:cart_view' %}">购物车</a>
+                <a href="{% url 'orders:order_list' %}">我的订单</a>
+                <span class="user-info">
+                    {% if user.is_verified %}
+                        <span class="badge badge-success">已认证</span>
+                    {% endif %}
+                    {{ user.name }}
+                    {% if user.is_admin %}<span class="badge badge-error">管理员</span>{% endif %}
+                </span>
+                <form method="post" action="{% url 'users:logout' %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-sm btn-outline">退出</button>
+                </form>
+            {% else %}
+                <a href="{% url 'users:login' %}" class="btn-sm btn-outline">登录</a>
+                <a href="{% url 'users:register' %}" class="btn-sm btn-primary">注册</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <!-- 消息提示 -->
+    {% if messages %}
+    <div class="container">
+        <div class="messages">
+            {% for msg in messages %}
+                <div class="msg {{ msg.tags }}">{{ msg }}</div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- 主内容 -->
+    {% block content %}{% endblock %}
+
+    <!-- 页脚 -->
+    <div class="footer">
+        <p>校园二手交易平台 · Django + MySQL · 课程设计项目</p>
+    </div>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

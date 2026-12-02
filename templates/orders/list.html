@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}我的订单{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="card">
+    <h2>我的订单</h2>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+      <a href="{% url 'orders:order_list' %}" class="btn-sm {% if current_status == '' %}btn-primary{% else %}btn-outline{% endif %}">全部</a>
+      <a href="{% url 'orders:order_list' %}?status=0" class="btn-sm {% if current_status == '0' %}btn-primary{% else %}btn-outline{% endif %}">待支付</a>
+      <a href="{% url 'orders:order_list' %}?status=1" class="btn-sm {% if current_status == '1' %}btn-primary{% else %}btn-outline{% endif %}">待发货</a>
+      <a href="{% url 'orders:order_list' %}?status=2" class="btn-sm {% if current_status == '2' %}btn-primary{% else %}btn-outline{% endif %}">待收货</a>
+      <a href="{% url 'orders:order_list' %}?status=3" class="btn-sm {% if current_status == '3' %}btn-primary{% else %}btn-outline{% endif %}">已完成</a>
+      <a href="{% url 'orders:order_list' %}?status=4" class="btn-sm {% if current_status == '4' %}btn-primary{% else %}btn-outline{% endif %}">已取消</a>
+    </div>
+  </div>
+
+  {% for o in orders %}
+    <div class="card">
+      <div class="flex-between">
+        <div>
+          <strong>{{ o.order_no }}</strong>
+          <span class="badge {% if o.status == 0 %}badge-warning{% elif o.status == 3 %}badge-success{% elif o.status == 4 %}badge-error{% else %}badge-info{% endif %}">{{ o.get_status_display }}</span>
+          <span style="margin-left:12px;">{{ o.product.title }} x{{ o.quantity }}</span>
+          <span style="color:#ff4d4f;">￥{{ o.total_price }}</span>
+        </div>
+        <a href="{% url 'orders:order_detail' o.pk %}" class="btn-outline btn-sm">查看详情</a>
+      </div>
+    </div>
+  {% empty %}
+    <div class="card text-center" style="padding:48px;color:#999;">暂无订单</div>
+  {% endfor %}
+</div>
+{% endblock %}
